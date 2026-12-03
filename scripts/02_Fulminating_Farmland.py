@@ -44,3 +44,59 @@ with open("../input_data/02_Fulminating_Farmland.txt", "r") as file:
 
 answer_1 = check_distance(input_data.strip())
 print(answer_1)
+
+## Part 2
+
+
+def find_largest_distance(program_list, position, distance, next_position):
+    for point in program_list:
+        test_position = position + point
+        test_distance = distances_dict[test_position]
+        if test_distance >= distance:
+            distance = test_distance
+            next_position = point
+    return distance, next_position
+
+
+def possible_distances(program):
+    program_list = [point for point in program]
+    final_sequence = ""
+
+    # first possible move
+    position = "r"
+    next_position = program_list[0]
+    distance = distances_dict[next_position + position]
+
+    travel_distance = 0
+    distance, next_position = find_largest_distance(
+        program_list, position, distance, next_position
+    )
+
+    travel_distance += distance
+
+    while len(program_list) > 1:
+
+        position = next_position
+        final_sequence += position
+        program_list.remove(position)
+        next_position = program_list[0]
+        distance = distances_dict[position + next_position]
+
+        distance, next_position = find_largest_distance(
+            program_list, position, distance, next_position
+        )
+
+        travel_distance += distance
+
+    return travel_distance, final_sequence
+
+
+assert [
+    possible_distances("rybryb")[0],
+    possible_distances("vrvbvg")[0],
+    possible_distances("groovyyoyo")[0],
+    possible_distances("roygbvroygbvroygbv")[0],
+] == [32, 33, 55, 103]
+
+answer_2 = possible_distances(input_data.strip())[0]
+print(answer_2)
