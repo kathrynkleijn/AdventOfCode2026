@@ -64,7 +64,7 @@ test_data_4 = """#####
 
 class ForestMap:
 
-    def __init__(self, map, debug=False):
+    def __init__(self, map, debug=False, prod=False):
         self.map = map
         self.rows = self.map.split("\n")
         self.grid = self.to_grid()
@@ -72,6 +72,7 @@ class ForestMap:
         self.n = len(self.rows[0])
         self.size = (self.m, self.n)
         self.debug = debug
+        self.prod = prod
         self.trees = self.find_trees()
 
     def __str__(self):
@@ -122,36 +123,207 @@ class ForestMap:
         else:
             return 0
 
-    def find_sqaures(self):
+    def find_squares(self):
+        if self.debug:
+            print("aligned")
         count = 0
         for tree in self.trees:
+
             count += self.in_square(tree)
             if self.debug:
                 print(count)
                 print("\n")
         return count
 
+    def distance_between(self, test_tree1, test_tree2):
+        row1, col1 = test_tree1
+        row2, col2 = test_tree2
+        return abs(row1 - row2) + abs(col1 - col2)
+
+    def in_rotated_square(self, test_tree):
+        row, col = test_tree
+        count = 0
+
+        if self.debug:
+            print(f"{test_tree=}")
+        remaining_rows = [tree for tree in self.trees if tree[0] > row]
+
+        if not remaining_rows:
+            return 0
+
+        trees_to_check = [tree for tree in remaining_rows if tree[1] > col]
+        possible_lh_corner = [tree for tree in remaining_rows if tree[1] < col]
+        if not trees_to_check:
+            return 0
+        if not possible_lh_corner:
+            return 0
+
+        if self.debug:
+            print(remaining_rows, trees_to_check, possible_lh_corner)
+
+        for tree in trees_to_check:
+            distance = self.distance_between(tree, test_tree)
+            for lh in possible_lh_corner:
+                if self.debug:
+                    print(
+                        f"{tree}, {lh}, {distance=}, {self.distance_between(lh, test_tree)}"
+                    )
+                if distance == self.distance_between(lh, test_tree):
+                    # lh corner exists
+                    if self.debug:
+                        print("LH corner exists")
+
+                    possible_rh_corner = [
+                        tree for tree in remaining_rows if tree[0] > lh[0]
+                    ]
+                    if not possible_rh_corner:
+                        continue
+
+                    if self.debug:
+                        print("possible RH corner")
+                    for rh in possible_rh_corner:
+                        if self.debug:
+                            print(f"{rh=}")
+                            print(
+                                self.distance_between(rh, lh),
+                                self.distance_between(rh, tree),
+                            )
+                        if (
+                            self.distance_between(rh, lh)
+                            == self.distance_between(rh, tree)
+                            and self.distance_between(rh, tree) == distance
+                        ):
+                            if rh[0] - test_tree[0] == tree[1] - lh[1]:
+                                if self.debug:
+                                    print("Square Found")
+                                    print(test_tree, tree, lh, rh)
+
+                                count += 1
+            if self.debug:
+                print(f"{count=}")
+        return count
+
+    def find_rotated_squares(self):
+        if self.debug:
+            print("rotated")
+        count = 0
+        for tree in self.trees:
+            count += self.in_rotated_square(tree)
+            if self.debug:
+                print(count)
+                print("\n")
+        return count
+
+    def find_all_squares(self):
+
+        count = 0
+        for tree in self.trees:
+            if self.prod:
+                print(f"Checking tree {tree}...")
+            count += self.in_square(tree)
+            count += self.in_rotated_square(tree)
+
+        return count
+
 
 for test in test_data:
     test_map = ForestMap(test)
-    assert test_map.find_sqaures() == 1
+    assert test_map.find_squares() == 1
 
 
 for test in test_data_2:
     test_map = ForestMap(test)
-    assert test_map.find_sqaures() == 2
+    assert test_map.find_squares() == 2
 
 test_map = ForestMap(test_data_3)
-assert test_map.find_sqaures() == 5
+assert test_map.find_squares() == 5
 
 test_map = ForestMap(test_data_4)
-assert test_map.find_sqaures() == 30
+assert test_map.find_squares() == 30
 
 
 with open("../input_data/03_Foggy_Forest.txt", "r") as file:
     input_data = file.read()
 
 
-forest_map = ForestMap(input_data)
-answer_1 = forest_map.find_sqaures()
+forest_map = ForestMap(input_data, prod=True)
+answer_1 = forest_map.find_squares()
 print(answer_1)
+
+
+## Part 2
+
+test_data_pt2 = [
+    """#...#
+.....
+.....
+.....
+#...#""",
+    """.#...
+....#
+.....
+#....
+...#.""",
+    """..#..
+.....
+#...#
+.....
+..#..""",
+    """....#..
+.......
+#......
+.......
+......#
+.......
+..#....""",
+]
+
+test_data_pt2_2 = [
+    """#..#..#
+.......
+.......
+#..#..#
+.......
+.......
+#..#..#""",
+    """..#....
+....#..
+.#....#
+...#...
+#....#.
+..#....
+....#..""",
+]
+
+test_data_pt2_3 = """#.###
+.##.#
+##.##
+.#.#.
+.##.#"""
+
+test_data_pt2_4 = """#######
+#######
+#######
+#######
+#######
+#######
+#######"""
+
+for test in test_data_pt2:
+    test_map = ForestMap(test)
+    assert test_map.find_all_squares() == 1
+
+for test in test_data_pt2_2:
+    test_map = ForestMap(test)
+    assert test_map.find_all_squares() == 6
+
+
+test_map = ForestMap(test_data_pt2_3)
+assert test_map.find_all_squares() == 5
+
+test_map = ForestMap(test_data_pt2_4)
+assert test_map.find_all_squares() == 196
+
+
+answer_2 = forest_map.find_all_squares()
+print(answer_2)
