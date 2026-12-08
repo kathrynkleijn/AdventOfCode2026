@@ -102,7 +102,7 @@ def build_instruction(code):
             return colours[0] * (Counter(code)["?"] + 1) + colours[1]
     else:
         code = "".join(col for col in code)
-        for i in range(len(colours), len(code) + 1):
+        for i in range(len(set(colours)), len(code) + 1):
             max_num_repeats = math.ceil(len(code) / i)
             possible_code = code[:i] * max_num_repeats
             passed = True
@@ -123,6 +123,7 @@ def build_instruction(code):
 def find_instruction_length(barcodes):
     count = 0
     for code in barcodes:
+        # print(code, len(build_instruction(list(code))))
         count += len(build_instruction(list(code)))
     return count
 
