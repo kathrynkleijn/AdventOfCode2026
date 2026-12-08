@@ -11,6 +11,21 @@ o??v???y
 ??b?????
 ???"""
 
+test_data_2 = """rro??
+?g
+?g???
+??r?????
+??g?
+??
+yy?v?o
+???v
+b?g??
+?y??v?or
+????r?o
+??
+?????
+?r??v?r"""
+
 
 def build_instruction(code):
 
@@ -57,7 +72,6 @@ def build_instruction(code):
 def find_instruction_length(barcodes):
     count = 0
     for code in barcodes:
-        # print(code, len(build_instruction(list(code))))
         count += len(build_instruction(list(code)))
     return count
 
@@ -86,5 +100,14 @@ with open("../input_data/04_Perilous_Pier.txt", "r") as file:
 answer_1 = find_instruction_length(barcodes)
 print(answer_1)
 
+# Part 2
 
-# wrong
+assert (
+    find_instruction_length(
+        ["".join(line for line in test_data_2.strip().splitlines())]
+    )
+    == 16
+)
+
+answer_2 = find_instruction_length(["".join(code for code in barcodes)])
+print(answer_2)
