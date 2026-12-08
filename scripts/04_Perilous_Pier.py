@@ -146,3 +146,5 @@ with open("../input_data/04_Perilous_Pier.txt", "r") as file:
 
 answer_1 = find_instruction_length(barcodes)
 print(answer_1)
+
+# too high
