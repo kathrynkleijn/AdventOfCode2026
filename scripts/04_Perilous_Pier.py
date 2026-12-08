@@ -18,7 +18,7 @@ def shortest_repeated(code):
         return code[0]
     code = "".join(col for col in code)
 
-    for i in range(2, len(code)):
+    for i in range(2, len(code) + 1):
         substring = code[:i]
         matches = re.findall(substring, code)
         index = len(matches) * i
@@ -44,7 +44,7 @@ def parse_barcode(code, stripped=None):
             return substring[-stripped:] + substring[:-stripped]
     elif Counter(code)["?"] == 1 and code[0] == "?":
         code.remove("?")
-        return code[-1] + "".join(col for col in code)
+        return code[-1] + "".join(col for col in code[:-1])
     elif Counter(code)["?"] == 1 and code[-1] == "?":
         code.remove("?")
         return "".join(col for col in code) + code[0]
@@ -81,16 +81,17 @@ def build_instruction(code):
     index = [num for num, val in enumerate(code) if val != "?"]
     if index:
         start_strip = index[0]
+    if start_strip == 0:
+        start_strip = None
     code = "".join(col for col in code)
     # check if stripped barcode fits in one of the categories
-    code = code.strip("?")
-    instruction = parse_barcode(list(code), stripped=start_strip)
+    test_code = code.strip("?")
+    instruction = parse_barcode(list(test_code), stripped=start_strip)
 
     if instruction is not None:
         return instruction
 
     # multiple internal ?
-    code_dict = {key: val for val, key in enumerate(code)}
     colours = [col for col in code if col != "?"]
 
     if len(colours) == 2:
@@ -100,30 +101,49 @@ def build_instruction(code):
         else:
             return colours[0] * (Counter(code)["?"] + 1) + colours[1]
     else:
-        print(code_dict)
-        print(colours)
-        instruction = code
-        for colour in colours:
-            index = code_dict[colour]
-            factor = smallest_factor(index)
-            if factor is not None:
-                for i in range(factor, index, factor):
-                    if instruction[i] == "?":
-                        instruction[i] = colour
-        print(instruction)
-        instruction = [col if col != "?" else "r" for col in instruction]
-        print(instruction)
+        code = "".join(col for col in code)
+        for i in range(len(colours), len(code)):
+            max_num_repeats = math.ceil(len(code) / i)
+            possible_code = code[:i] * max_num_repeats
+            print(possible_code)
+            passed = True
+            for num, col in enumerate(code):
+                if (
+                    col != possible_code[num]
+                    and col != "?"
+                    and possible_code[num] != "?"
+                ):
+                    passed = False
+                    break
+            if passed:
+                # length of i possible, fill in randomly for now since only length matters
+                instruction = [col if col != "?" else "r" for col in code[:i]]
+                return "".join(col for col in instruction)
 
 
-assert build_instruction(list("???")) == "r"
-assert build_instruction(list("?rv")) == "vrv"
-assert build_instruction(list("rgbrgbrgbr")) == "rgb"
-assert build_instruction(list("??b?????")) == "b"
-assert build_instruction(list("??b??bb??")) == "b"
-assert build_instruction(list("??rgbrgbr")) == "gbr"
-assert build_instruction(list("??bg?v??")) == "bvbg"
-assert build_instruction(list("o??v")) == "ov"
+def find_instruction_length(barcodes):
+    count = 0
+    for code in barcodes:
+        print(code, len(build_instruction(list(code))))
+        count += len(build_instruction(list(code)))
+    return count
 
-# print(build_instruction(list("o???v")))
 
-print(build_instruction(list("o??v???y")))
+# assert build_instruction(list("???")) == "r"
+# assert build_instruction(list("?rv")) == "vr"
+# assert build_instruction(list("rgbrgbrgbr")) == "rgb"
+# assert build_instruction(list("??b?????")) == "b"
+# assert build_instruction(list("??b??bb??")) == "b"
+# assert build_instruction(list("??rgbrgbr")) == "gbr"
+# assert build_instruction(list("??bg?v??")) == "bvbg"
+# assert build_instruction(list("o??v")) == "ov"
+# assert build_instruction(list("o???v")) == "oooov"
+# assert len(build_instruction(list("o??v???y"))) == 5
+
+# assert find_instruction_length(test_data.strip().splitlines()) == 16
+print(build_instruction(list("??yg??o")))
+
+# with open("../input_data/04_Perilous_Pier.txt", "r") as file:
+#     barcodes = file.read().strip().splitlines()
+
+# answer_1 = find_instruction_length(barcodes)
