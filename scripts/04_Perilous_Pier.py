@@ -102,10 +102,9 @@ def build_instruction(code):
             return colours[0] * (Counter(code)["?"] + 1) + colours[1]
     else:
         code = "".join(col for col in code)
-        for i in range(len(colours), len(code)):
+        for i in range(len(colours), len(code) + 1):
             max_num_repeats = math.ceil(len(code) / i)
             possible_code = code[:i] * max_num_repeats
-            print(possible_code)
             passed = True
             for num, col in enumerate(code):
                 if (
@@ -124,7 +123,6 @@ def build_instruction(code):
 def find_instruction_length(barcodes):
     count = 0
     for code in barcodes:
-        print(code, len(build_instruction(list(code))))
         count += len(build_instruction(list(code)))
     return count
 
@@ -141,9 +139,10 @@ def find_instruction_length(barcodes):
 # assert len(build_instruction(list("o??v???y"))) == 5
 
 # assert find_instruction_length(test_data.strip().splitlines()) == 16
-print(build_instruction(list("??yg??o")))
 
-# with open("../input_data/04_Perilous_Pier.txt", "r") as file:
-#     barcodes = file.read().strip().splitlines()
 
-# answer_1 = find_instruction_length(barcodes)
+with open("../input_data/04_Perilous_Pier.txt", "r") as file:
+    barcodes = file.read().strip().splitlines()
+
+answer_1 = find_instruction_length(barcodes)
+print(answer_1)
