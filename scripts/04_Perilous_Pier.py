@@ -12,97 +12,104 @@ o??v???y
 ???"""
 
 
-def shortest_repeated(code):
+# def shortest_repeated(code):
 
-    if len(set(code)) == 1:
-        return code[0]
-    code = "".join(col for col in code)
+#     if len(set(code)) == 1:
+#         return code[0]
+#     code = "".join(col for col in code)
 
-    for i in range(2, len(code) + 1):
-        substring = code[:i]
-        matches = re.findall(substring, code)
-        index = len(matches) * i
-        remaining_length = len(code) - index
-        if remaining_length < i:
-            remainder = code[index:]
-            if remainder == code[:remaining_length]:
-                return substring
+#     for i in range(2, len(code) + 1):
+#         substring = code[:i]
+#         matches = re.findall(substring, code)
+#         index = len(matches) * i
+#         remaining_length = len(code) - index
+#         if remaining_length < i:
+#             remainder = code[index:]
+#             if remainder == code[:remaining_length]:
+#                 return substring
 
 
-def parse_barcode(code, stripped=None):
+# def parse_barcode(code, stripped=None):
+#     if set(code) == {"?"}:
+#         return "r"
+#     elif len(set(code) - {"?"}) == 1:
+#         return list(set(code) - {"?"})[0]
+#     elif not [key for key in Counter(code).keys() if key == "?"]:
+#         if stripped is None:
+#             return shortest_repeated(code)
+#         elif len(set(code)) == 1:
+#             return code[0]
+#         else:
+#             substring = shortest_repeated(code)
+#             return substring[-stripped:] + substring[:-stripped]
+#     elif Counter(code)["?"] == 1 and code[0] == "?":
+#         code.remove("?")
+#         return code[-1] + "".join(col for col in code[:-1])
+#     elif Counter(code)["?"] == 1 and code[-1] == "?":
+#         code.remove("?")
+#         return "".join(col for col in code) + code[0]
+#     elif Counter(code)["?"] == 1:
+#         index = code.index("?")
+#         code.remove("?")
+#         instruction = (
+#             "".join(col for col in code[:index])
+#             + code[0]
+#             + "".join(col for col in code[index:])
+#         )
+#         if stripped is None:
+#             return instruction
+#         else:
+#             return instruction[-stripped:] + instruction[:-stripped]
+#     else:
+#         return None
+
+
+# def smallest_factor(num):
+#     for n in range(2, math.ceil(math.sqrt(num))):
+#         if num % n == 0:
+#             return n
+
+
+def build_instruction(code):
+    # # parse for all ?, no ?, single ?
+    # instruction = parse_barcode(code)
+
+    # if instruction is not None:
+    #     return instruction
+
+    # # find first not ?
+    # index = [num for num, val in enumerate(code) if val != "?"]
+    # if index:
+    #     start_strip = index[0]
+    # if start_strip == 0:
+    #     start_strip = None
+    # code = "".join(col for col in code)
+    # # check if stripped barcode fits in one of the categories
+    # test_code = code.strip("?")
+    # instruction = parse_barcode(list(test_code), stripped=start_strip)
+
+    # if instruction is not None:
+    #     return instruction
+
     if set(code) == {"?"}:
         return "r"
     elif len(set(code) - {"?"}) == 1:
         return list(set(code) - {"?"})[0]
-    elif not [key for key in Counter(code).keys() if key == "?"]:
-        if stripped is None:
-            return shortest_repeated(code)
-        elif len(set(code)) == 1:
-            return code[0]
-        else:
-            substring = shortest_repeated(code)
-            return substring[-stripped:] + substring[:-stripped]
-    elif Counter(code)["?"] == 1 and code[0] == "?":
-        code.remove("?")
-        return code[-1] + "".join(col for col in code[:-1])
-    elif Counter(code)["?"] == 1 and code[-1] == "?":
-        code.remove("?")
-        return "".join(col for col in code) + code[0]
-    elif Counter(code)["?"] == 1:
-        index = code.index("?")
-        code.remove("?")
-        instruction = (
-            "".join(col for col in code[:index])
-            + code[0]
-            + "".join(col for col in code[index:])
-        )
-        if stripped is None:
-            return instruction
-        else:
-            return instruction[-stripped:] + instruction[:-stripped]
     else:
-        return None
 
+        colours = [col for col in code if col != "?"]
 
-def smallest_factor(num):
-    for n in range(2, math.ceil(math.sqrt(num))):
-        if num % n == 0:
-            return n
-
-
-def build_instruction(code):
-    # parse for all ?, no ?, single ?
-    instruction = parse_barcode(code)
-
-    if instruction is not None:
-        return instruction
-
-    # find first not ?
-    index = [num for num, val in enumerate(code) if val != "?"]
-    if index:
-        start_strip = index[0]
-    if start_strip == 0:
-        start_strip = None
-    code = "".join(col for col in code)
-    # check if stripped barcode fits in one of the categories
-    test_code = code.strip("?")
-    instruction = parse_barcode(list(test_code), stripped=start_strip)
-
-    if instruction is not None:
-        return instruction
-
-    # multiple internal ?
-    colours = [col for col in code if col != "?"]
-
-    if len(colours) == 2:
-        # only 2 colours
-        if Counter(code)["?"] % 2 == 0:
-            return colours[0] + colours[1]
-        else:
-            return colours[0] * (Counter(code)["?"] + 1) + colours[1]
-    else:
         code = "".join(col for col in code)
+        if (
+            "?" in code
+            and len(colours) == len(set(colours))
+            and "?" not in code.strip("?")
+        ):
+            return "r" * len(code.strip("?"))
+
         for i in range(len(set(colours)), len(code) + 1):
+            if set(code[:i]) == {"?"}:
+                continue
             max_num_repeats = math.ceil(len(code) / i)
             possible_code = code[:i] * max_num_repeats
             passed = True
@@ -123,20 +130,20 @@ def build_instruction(code):
 def find_instruction_length(barcodes):
     count = 0
     for code in barcodes:
-        # print(code, len(build_instruction(list(code))))
+        print(code, len(build_instruction(list(code))))
         count += len(build_instruction(list(code)))
     return count
 
 
 # assert build_instruction(list("???")) == "r"
-# assert build_instruction(list("?rv")) == "vr"
-# assert build_instruction(list("rgbrgbrgbr")) == "rgb"
+# assert len(build_instruction(list("?rv"))) == 2
+# assert len(build_instruction(list("rgbrgbrgbr"))) == 3
 # assert build_instruction(list("??b?????")) == "b"
 # assert build_instruction(list("??b??bb??")) == "b"
-# assert build_instruction(list("??rgbrgbr")) == "gbr"
-# assert build_instruction(list("??bg?v??")) == "bvbg"
-# assert build_instruction(list("o??v")) == "ov"
-# assert build_instruction(list("o???v")) == "oooov"
+# assert len(build_instruction(list("??rgbrgbr"))) == 3
+# assert len(build_instruction(list("??bg?v??"))) == 4
+# assert len(build_instruction(list("o??v"))) == 2
+# assert len(build_instruction(list("o???v"))) == 3
 # assert len(build_instruction(list("o??v???y"))) == 5
 
 # assert find_instruction_length(test_data.strip().splitlines()) == 16
@@ -145,7 +152,9 @@ def find_instruction_length(barcodes):
 with open("../input_data/04_Perilous_Pier.txt", "r") as file:
     barcodes = file.read().strip().splitlines()
 
-answer_1 = find_instruction_length(barcodes)
+answer_1 = find_instruction_length(barcodes[30:50])
 print(answer_1)
 
-# too high
+
+# wrong
+# ??yg??o 3
