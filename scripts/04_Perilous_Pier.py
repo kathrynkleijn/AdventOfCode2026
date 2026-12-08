@@ -2,6 +2,7 @@
 
 from collections import Counter
 import re
+import math
 
 test_data = """rgbrgbrgbr
 ?rv
@@ -63,6 +64,12 @@ def parse_barcode(code, stripped=None):
         return None
 
 
+def smallest_factor(num):
+    for n in range(2, math.ceil(math.sqrt(num))):
+        if num % n == 0:
+            return n
+
+
 def build_instruction(code):
     # parse for all ?, no ?, single ?
     instruction = parse_barcode(code)
@@ -83,8 +90,7 @@ def build_instruction(code):
         return instruction
 
     # multiple internal ?
-    # code_dict = {key: val for key, val in enumerate(code)}
-    # print(code_dict)
+    code_dict = {key: val for val, key in enumerate(code)}
     colours = [col for col in code if col != "?"]
 
     if len(colours) == 2:
@@ -94,18 +100,19 @@ def build_instruction(code):
         else:
             return colours[0] * (Counter(code)["?"] + 1) + colours[1]
     else:
-        # index = [num for num, val in enumerate(code) if val == "?"]
-        # col1 = code[index[0]-1]
-        # col2 = [num for num, val in enumerate(code[index[0]-1:]) if val != "?"][0]
-        # if col2-col1 > 1:
-        #     for col in range(2, len(colours)):
-        #         index = code_dict[col]
-
-        #         pass
-        # else:
-        #     col1 = col2
-        #     col2 = code_dict
-        pass
+        print(code_dict)
+        print(colours)
+        instruction = code
+        for colour in colours:
+            index = code_dict[colour]
+            factor = smallest_factor(index)
+            if factor is not None:
+                for i in range(factor, index, factor):
+                    if instruction[i] == "?":
+                        instruction[i] = colour
+        print(instruction)
+        instruction = [col if col != "?" else "r" for col in instruction]
+        print(instruction)
 
 
 assert build_instruction(list("???")) == "r"
@@ -117,6 +124,6 @@ assert build_instruction(list("??rgbrgbr")) == "gbr"
 assert build_instruction(list("??bg?v??")) == "bvbg"
 assert build_instruction(list("o??v")) == "ov"
 
-print(build_instruction(list("o???v")))
+# print(build_instruction(list("o???v")))
 
 print(build_instruction(list("o??v???y")))
