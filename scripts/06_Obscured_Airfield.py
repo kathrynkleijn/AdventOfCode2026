@@ -11,13 +11,33 @@ test_data = """7-8
 3-1
 8-3"""
 
+test_data_2 = """7-8,10
+6-9,8
+1-4,6
+5-7,6,2,12
+9-2,4,16
+3-1,17
+8-3,23
+18-7,21,23
+17-23
+24-19,21
+14-2,15,25
+16-11,13
+15-13,22
+22-25
+20-25,12,19
+10-12,19,21
+11-4
+2-13
+12-14"""
+
 
 def number_of_lights(manual):
     lights = set()
     for line in manual:
         line_lights = line.split("-")
         lights.add(int(line_lights[0]))
-        line_lights = line_lights[0].split(",")
+        line_lights = line_lights[1].split(",")
         lights.update([int(light) for light in line_lights])
     return max(lights)
 
@@ -30,7 +50,7 @@ def grid_size(maximum):
 
 
 def centre_spot(grid_size):
-    return math.floor(grid_size)
+    return math.floor(grid_size / 2)
 
 
 def find_connections(manual):
@@ -64,23 +84,34 @@ assert find_connections(test_data.split("\n")) == {
 }
 
 
+def connection_length(number_of_steps, light, centre, connections_dict):
+    number_of_steps += 1
+    for connecting_light in connections_dict[light]:
+        if len(connections_dict[connecting_light]) == 3:
+            # connection is the edge
+            if number_of_steps == centre:
+                return True
+            else:  # this is not the centre, so stop checking
+                return None
+        else:
+            # not at the edge. Log the step and search it's connections
+            number_of_steps += 1
+            possible = connection_length(
+                number_of_steps, connecting_light, centre, connections_dict
+            )
+            if possible is None:
+                return None
+            else:
+                return True
+
+
 def possible_centre(light, centre, connections_dict):
     # possible centre have 4 connections:
     if len(Counter(connections_dict)[light]) != 4:
         return None
     # possible centre has half a grid width of connections on all sides, but only need to check one side
-    for connecting_light in connections_dict[light]:
-        if connections_dict[connecting_light] == 3:
-            # connection is the edge
-            # if number of steps to connection == centre:
-            #    return True
-            # else: # this is not the centre, so stop checking
-            #   continue
-            pass
-
-        else:  # what about turns? don't know
-            # not at the edge. Log the step and search it's connections
-            pass
+    possible_light = connection_length(0, light, centre, connections_dict)
+    return possible_light
 
 
 def find_centre_point(manual):
@@ -99,3 +130,4 @@ def find_centre_point(manual):
 
 
 # assert find_centre_point(test_data.split("\n")) == "6"
+print(find_centre_point(test_data_2.split("\n")))
