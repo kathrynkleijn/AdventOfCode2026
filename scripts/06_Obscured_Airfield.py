@@ -85,9 +85,8 @@ assert find_connections(test_data.split("\n")) == {
 
 
 def connection_length(number_of_steps, light, centre, connections_dict):
-    number_of_steps += 1
     for connecting_light in connections_dict[light]:
-        print(connecting_light, connections_dict[connecting_light])
+        print(connecting_light, connections_dict[connecting_light], number_of_steps)
         if len(connections_dict[connecting_light]) == 3:
             # connection is the edge
             if number_of_steps == centre:
@@ -97,25 +96,25 @@ def connection_length(number_of_steps, light, centre, connections_dict):
         else:
             # not at the edge. Log the step and search it's connections
             number_of_steps += 1
-            new_connections = connections_dict
+            new_connections = connections_dict.copy()
             new_connections[connecting_light] = [
                 l for l in new_connections[connecting_light] if l != light
             ]
             possible = connection_length(
                 number_of_steps, connecting_light, centre, new_connections
             )
-            if possible is None:
-                return None
-            else:
+            if possible:
                 return True
 
 
 def possible_centre(light, centre, connections_dict):
-    # possible centre have 4 connections:
-    if len(Counter(connections_dict)[light]) != 4:
+    # possible centre have 4 connections
+    if len(connections_dict[light]) != 4:
         return None
-    # possible centre has half a grid width of connections on all sides, but only need to check one side
+    # possible centre has half a grid width of connections on all sides - check first side
     possible_light = connection_length(0, light, centre, connections_dict)
+    # need to check other sides
+
     return possible_light
 
 
@@ -126,6 +125,7 @@ def find_centre_point(manual):
     connections_dict = find_connections(manual)
     # possible_lights = []
     for light in connections_dict.keys():
+        print(f"{light=}")
         poss = possible_centre(light, centre, connections_dict)
         if poss is not None:
             # possible_lights.append(light)
