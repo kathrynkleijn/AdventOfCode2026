@@ -136,3 +136,6 @@ def find_centre_point(manual):
 
 # assert find_centre_point(test_data.split("\n")) == "6"
 print(find_centre_point(test_data_2.split("\n")))
+
+
+# need to build a map of distance. Then find distance to corners.
