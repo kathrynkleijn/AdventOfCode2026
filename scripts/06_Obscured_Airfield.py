@@ -87,6 +87,7 @@ assert find_connections(test_data.split("\n")) == {
 def connection_length(number_of_steps, light, centre, connections_dict):
     number_of_steps += 1
     for connecting_light in connections_dict[light]:
+        print(connecting_light, connections_dict[connecting_light])
         if len(connections_dict[connecting_light]) == 3:
             # connection is the edge
             if number_of_steps == centre:
@@ -96,8 +97,12 @@ def connection_length(number_of_steps, light, centre, connections_dict):
         else:
             # not at the edge. Log the step and search it's connections
             number_of_steps += 1
+            new_connections = connections_dict
+            new_connections[connecting_light] = [
+                l for l in new_connections[connecting_light] if l != light
+            ]
             possible = connection_length(
-                number_of_steps, connecting_light, centre, connections_dict
+                number_of_steps, connecting_light, centre, new_connections
             )
             if possible is None:
                 return None
