@@ -106,41 +106,27 @@ assert find_connections(test_data.split("\n")) == {
 }
 
 
-def connection_length(
-    number_of_steps, light, centre, connections_dict, orig_light, sides=0
-):
+def connection_length(number_of_steps, light, centre, connections_dict, visited):
+    if number_of_steps > centre:
+        # further than the centre, but could be a curving path
+        return False
+    if len(connections_dict[light]) == 3:
+        # on the edge, check if it's the right number of steps
+        return number_of_steps == centre
+
+    # not at the edge. Log the step and search it's connections
     for connecting_light in connections_dict[light]:
-        if connecting_light == orig_light:
-            return None
-        elif number_of_steps > centre:
-            # further than the centre, but could be a curving path
-            return None
-        elif len(connections_dict[connecting_light]) == 3:
-            # connection is the edge
-            if number_of_steps == centre:
-                sides += 1
-                return True
-            else:  # this is not the centre, so stop checking
-                return None
-        else:
-            # not at the edge. Log the step and search it's connections
-            next_number_of_steps = number_of_steps + 1
-            new_connections = connections_dict.copy()
-            new_connections[connecting_light] = [
-                l for l in new_connections[connecting_light] if l != light
-            ]
-            possible = connection_length(
-                next_number_of_steps,
-                connecting_light,
-                centre,
-                new_connections,
-                light,
-                sides,
-            )
-            if possible:
-                sides += 1
-                if sides == 4:
-                    return True
+
+        if connecting_light in visited:
+            continue
+
+        new_visited = visited.copy()
+        new_visited.add(connecting_light)
+        possible = connection_length(
+            number_of_steps + 1, connecting_light, centre, connections_dict, new_visited
+        )
+        if possible:
+            return True
 
 
 def possible_centre(light, centre, connections_dict):
@@ -148,9 +134,16 @@ def possible_centre(light, centre, connections_dict):
     if len(connections_dict[light]) != 4:
         return None
     # possible centre has half a grid width of connections on all sides
-    possible_light = connection_length(1, light, centre, connections_dict, light)
+    sides = 0
+    for connecting_light in connections_dict[light]:
+        possible_light = connection_length(
+            1, connecting_light, centre, connections_dict, {light, connecting_light}
+        )
+        if possible_light:
+            sides += 1
 
-    return possible_light
+    if sides == 4:
+        return True
 
 
 def find_centre_point(manual):
@@ -173,3 +166,6 @@ with open("../input_data/06_Obscured_Airfield.txt") as file:
 
 answer_1 = find_centre_point(answer_manual)
 print(answer_1)
+
+
+# too low
